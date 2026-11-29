@@ -22,6 +22,7 @@ public class CardPlayService { // カード使用用のサービス
 	private final RoleRepository roleRepository;
 	private final ReportService reportService;
 	private final CardUsageLogRepository cardUsageLogRepository;
+	private final HandService handService;
 
 	private static final String VILLAGER_FACTION = "村人陣営";
 	private static final String WEREWOLF_FACTION = "人狼陣営";
@@ -30,7 +31,8 @@ public class CardPlayService { // カード使用用のサービス
 	public CardPlayService(FortuneTellerService fortuneTellerService, HunterService hunterService,
 			WerewolfService werewolfService, SuspicionService suspicionService,
 			GamePlayerRepository gamePlayerRepository, RoleRepository roleRepository,
-			ReportService reportService, CardUsageLogRepository cardUsageLogRepository) {
+			ReportService reportService, CardUsageLogRepository cardUsageLogRepository,
+			HandService handService) {
 		this.fortuneTellerService = fortuneTellerService;
 		this.hunterService = hunterService;
 		this.werewolfService = werewolfService;
@@ -39,6 +41,7 @@ public class CardPlayService { // カード使用用のサービス
 		this.roleRepository = roleRepository;
 		this.reportService = reportService;
 		this.cardUsageLogRepository = cardUsageLogRepository;
+		this.handService = handService;
 	}
 
 	// カードを使用したか、true または false　で返す
@@ -53,6 +56,15 @@ public class CardPlayService { // カード使用用のサービス
 	}
 
 	public boolean playCard(Game game, GamePlayer actor, Card card, GamePlayer target, Long declaredRoleId,
+			String declaredResult) {
+		boolean played = resolveCard(game, actor, card, target, declaredRoleId, declaredResult);
+		if (played) {
+			handService.markCardUsed(actor, card.getId());
+		}
+		return played;
+	}
+
+	private boolean resolveCard(Game game, GamePlayer actor, Card card, GamePlayer target, Long declaredRoleId,
 			String declaredResult) {
 		// null＝村側 / 役職ID＝狼側
 		

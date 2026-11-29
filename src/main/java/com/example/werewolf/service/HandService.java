@@ -22,6 +22,7 @@ public class HandService { // プレイヤーのカードの手札を管理す�
 	private static final String IN_HAND = "in_hand"; // 手札
 	private static final String IN_DECK = "in_deck"; // 山札
 	private static final String DISCARDED = "discarded"; // 捨て札
+	private static final String USED = "used";
 	private static final int RANDOM_SLOT_SIZE = 5; // ※毎ターン山札から手札へ引くための枚数
 
 	private final GamePlayerRepository gamePlayerRepository;
@@ -87,7 +88,11 @@ public class HandService { // プレイヤーのカードの手札を管理す�
 					.collect(Collectors.toSet());
 					// 終わったら、Setに集める
 
-			for (GamePlayerHand hand : gamePlayerHandRepository.findByGamePlayerIdAndStatus(player.getId(), IN_HAND)) {
+			List<GamePlayerHand> sweepTargets = new ArrayList<>(
+					gamePlayerHandRepository.findByGamePlayerIdAndStatus(player.getId(), IN_HAND));
+			sweepTargets.addAll(gamePlayerHandRepository.findByGamePlayerIdAndStatus(player.getId(), USED));
+
+			for (GamePlayerHand hand : sweepTargets) {
 				// そのプレイヤーの手札を1枚ずつ取り出して
 				
 				if (!guaranteedCardIds.contains(hand.getCardId())) {
@@ -141,6 +146,17 @@ public class HandService { // プレイヤーのカードの手札を管理す�
 				// この山札から手札を引き終えた状態を保存する
 			}
 		}
+	}
+
+	public void markCardUsed(GamePlayer player, Long cardId) {
+		if (player == null || cardId == null) {
+			return;
+		}
+		gamePlayerHandRepository.findFirstByGamePlayerIdAndCardIdAndStatus(player.getId(), cardId, IN_HAND)
+				.ifPresent(hand -> {
+					hand.setStatus(USED);
+					gamePlayerHandRepository.save(hand);
+				});
 	}
 
 	// 役職ごとの保証枠のカードを配る（毎ターン手札に配られるカード）
