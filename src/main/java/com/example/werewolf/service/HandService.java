@@ -107,6 +107,15 @@ public class HandService { // プレイヤーのカードの手札を管理す�
 					gamePlayerHandRepository.findByGamePlayerIdAndStatus(player.getId(), IN_DECK));
 					// このプレイヤーの山札のカードを取ってくる
 			
+			if (deck.size() < RANDOM_SLOT_SIZE) {
+				for (GamePlayerHand discarded : gamePlayerHandRepository
+						.findByGamePlayerIdAndStatus(player.getId(), DISCARDED)) {
+					discarded.setStatus(IN_DECK);
+					gamePlayerHandRepository.save(discarded);
+					deck.add(discarded);
+				}
+			}
+
 			Collections.shuffle(deck);
 			// 山札にあるカードをシャッフルする
 			
