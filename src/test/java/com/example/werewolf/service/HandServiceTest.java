@@ -154,6 +154,39 @@ class HandServiceTest {
 	}
 
 	@Test
+	void 山札が5枚未満なら捨て札が山札に戻って5枚引ける() {
+		Game game = gameStartService.startGame();
+		GamePlayer seer = findByRoleName(game, "占い師");
+		List<GamePlayerHand> deck = handsWithStatus(seer, "in_deck");
+		for (int i = 0; i < deck.size() - 2; i++) {
+			deck.get(i).setStatus("discarded");
+			gamePlayerHandRepository.save(deck.get(i));
+		}
+		int discardedBefore = handsWithStatus(seer, "discarded").size();
+		game.setDayNumber(2);
+
+		handService.drawRandomCards(game);
+
+		assertThat(randomSlotHands(seer)).hasSize(5);
+		assertThat(handsWithStatus(seer, "discarded").size()).isLessThan(discardedBefore);
+		assertThat(handsWithStatus(seer, "in_deck").size() + randomSlotHands(seer).size()).isGreaterThanOrEqualTo(5);
+	}
+
+	@Test
+	void 山札が5枚以上あれば捨て札は戻さない() {
+		Game game = gameStartService.startGame();
+		GamePlayer seer = findByRoleName(game, "占い師");
+		List<Long> oldRandomIds = randomSlotHands(seer).stream().map(GamePlayerHand::getId).toList();
+		game.setDayNumber(2);
+
+		handService.drawRandomCards(game);
+
+		assertThat(handsWithStatus(seer, "discarded")).extracting(GamePlayerHand::getId)
+				.containsExactlyInAnyOrderElementsOf(oldRandomIds);
+		assertThat(handsWithStatus(seer, "in_deck")).hasSize(8);
+	}
+
+	@Test
 	void 試合がnullなら例外() {
 		org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
 				() -> handService.dealGuaranteedCards(null));
