@@ -108,11 +108,20 @@ public class HandService { // プレイヤーのカードの手札を管理す�
 					// このプレイヤーの山札のカードを取ってくる
 			
 			if (deck.size() < RANDOM_SLOT_SIZE) {
+				// もし、山札の残り枚数が、5枚未満であれば…
+				
 				for (GamePlayerHand discarded : gamePlayerHandRepository
 						.findByGamePlayerIdAndStatus(player.getId(), DISCARDED)) {
+					// そのプレイヤーの捨て札からカードを1枚ずつ取り出して
+					
 					discarded.setStatus(IN_DECK);
+					// 山札（DB）に戻す
+					
 					gamePlayerHandRepository.save(discarded);
+					// 山札に戻した状態を保存する
+					
 					deck.add(discarded);
+					// 実際の手元の山札リストにも足す（DBではなく）
 				}
 			}
 
