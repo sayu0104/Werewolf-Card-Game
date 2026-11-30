@@ -8,12 +8,16 @@ import com.example.werewolf.entity.CardEffectType;
 import com.example.werewolf.entity.CardUsageLog;
 import com.example.werewolf.entity.Game;
 import com.example.werewolf.entity.GamePlayer;
+import com.example.werewolf.entity.GamePlayerHand;
 import com.example.werewolf.entity.NightAction;
+import com.example.werewolf.entity.RoleGuaranteedCard;
 import com.example.werewolf.entity.SuspicionPoint;
 import com.example.werewolf.repository.CardRepository;
 import com.example.werewolf.repository.CardUsageLogRepository;
+import com.example.werewolf.repository.GamePlayerHandRepository;
 import com.example.werewolf.repository.GamePlayerRepository;
 import com.example.werewolf.repository.NightActionRepository;
+import com.example.werewolf.repository.RoleGuaranteedCardRepository;
 import com.example.werewolf.repository.RoleRepository;
 import com.example.werewolf.repository.SuspicionPointRepository;
 import java.util.List;
@@ -52,6 +56,15 @@ class CardPlayServiceTest {
 
 	@Autowired
 	private ReportService reportService;
+
+	@Autowired
+	private HandService handService;
+
+	@Autowired
+	private GamePlayerHandRepository gamePlayerHandRepository;
+
+	@Autowired
+	private RoleGuaranteedCardRepository roleGuaranteedCardRepository;
 
 	@Test
 	void 情報取得のカードで人狼を占うと黒の記録が作られる() {
@@ -722,6 +735,96 @@ class CardPlayServiceTest {
 				.filter(card -> name.equals(card.getName()))
 				.findFirst()
 				.orElseThrow();
+	}
+
+	private List<GamePlayerHand> handsOf(GamePlayer player, Card card, String status) {
+		return gamePlayerHandRepository.findByGamePlayerIdAndStatus(player.getId(), status).stream()
+				.filter(hand -> hand.getCardId().equals(card.getId()))
+				.toList();
+	}
+
+	private GamePlayerHand randomSlotHand(GamePlayer player) {
+		List<Long> guaranteed = roleGuaranteedCardRepository.findByRoleId(player.getRoleId()).stream()
+				.map(RoleGuaranteedCard::getCardId)
+				.toList();
+		return gamePlayerHandRepository.findByGamePlayerIdAndStatus(player.getId(), "in_hand").stream()
+				.filter(hand -> !guaranteed.contains(hand.getCardId()))
+				.findFirst()
+				.orElseThrow();
+	}
+
+	@Test
+	void カードを使うと手札のその行がin_handからusedになる() {
+		Game game = gameStartService.startGame();
+		GamePlayer actor = findByRoleName(game, "占い師");
+		Card declare = cardRepository.findFirstByName("名乗り").orElseThrow();
+
+		boolean handled = cardPlayService.playCard(game, actor, declare, null);
+
+		assertThat(handled).isTrue();
+		assertThat(handsOf(actor, declare, "in_hand")).isEmpty();
+		assertThat(handsOf(actor, declare, "used")).hasSize(1);
+	}
+
+	@Test
+	void 同じカードを複数持っていても使うのは1枚だけ() {
+		Game game = gameStartService.startGame();
+		GamePlayer actor = findByRoleName(game, "占い師");
+		GamePlayer target = findByRoleName(game, "村人");
+		GamePlayerHand hand = randomSlotHand(actor);
+		Card card = cardRepository.findById(hand.getCardId()).orElseThrow();
+		gamePlayerHandRepository.save(new GamePlayerHand(actor.getId(), card.getId(), "in_hand", 1));
+		int inHandBefore = handsOf(actor, card, "in_hand").size();
+
+		boolean handled = cardPlayService.playCard(game, actor, card, target);
+
+		assertThat(handled).isTrue();
+		assertThat(handsOf(actor, card, "used")).hasSize(1);
+		assertThat(handsOf(actor, card, "in_hand")).hasSize(inHandBefore - 1);
+	}
+
+	@Test
+	void 使ったランダムカードは次ターンの入れ替えで捨て札になる() {
+		Game game = gameStartService.startGame();
+		GamePlayer actor = findByRoleName(game, "占い師");
+		GamePlayer target = findByRoleName(game, "村人");
+		GamePlayerHand hand = randomSlotHand(actor);
+		Card card = cardRepository.findById(hand.getCardId()).orElseThrow();
+		cardPlayService.playCard(game, actor, card, target);
+		game.setDayNumber(2);
+
+		handService.drawRandomCards(game);
+
+		assertThat(gamePlayerHandRepository.findById(hand.getId()).orElseThrow().getStatus()).isEqualTo("discarded");
+	}
+
+	@Test
+	void 成功しなかった使用ではusedにならない() {
+		Game game = gameStartService.startGame();
+		GamePlayer actor = findByRoleName(game, "占い師");
+		Card declare = cardRepository.findFirstByName("名乗り").orElseThrow();
+		cardPlayService.playCard(game, actor, declare, null);
+		gamePlayerHandRepository.save(new GamePlayerHand(actor.getId(), declare.getId(), "in_hand", 1));
+
+		boolean handled = cardPlayService.playCard(game, actor, declare, null);
+
+		assertThat(handled).isFalse();
+		assertThat(handsOf(actor, declare, "in_hand")).hasSize(1);
+		assertThat(handsOf(actor, declare, "used")).hasSize(1);
+	}
+
+	@Test
+	void 保証枠を使った後も次ターンに手札へ用意される() {
+		Game game = gameStartService.startGame();
+		GamePlayer actor = findByRoleName(game, "占い師");
+		Card declare = cardRepository.findFirstByName("名乗り").orElseThrow();
+		cardPlayService.playCard(game, actor, declare, null);
+		game.setDayNumber(2);
+
+		handService.drawRandomCards(game);
+		handService.dealGuaranteedCards(game);
+
+		assertThat(handsOf(actor, declare, "in_hand")).hasSize(1);
 	}
 
 	// 役職の名前で絞って探す
