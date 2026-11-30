@@ -84,7 +84,7 @@ MVP（最小限の完成形）までのロードマップ。1行＝1Issue。完�
     - [x] ✅ ① 保証枠カードの配布（role_guaranteed_cards 対応表＋HandService.dealGuaranteedCards。役職ごとの保証枠を毎ターン in_hand に用意、existsBy で二重配布防止。ゲーム開始＋朝→昼フックから配布。山札は通さない）（PR #184）
     - [x] ✅ ②-a 山札生成＋補充ドロー（基本カード＝疑う/擁護を各3枚＝18枚/人。deck_cards テーブルで構成を持つ。status に in_deck 追加、ゲーム開始で山札生成、毎ターン手札のランダム枠を捨て札にして山札から5枚ランダムに引く）（PR #186）
     - [x] ✅ ②-b 山札シャッフル（drawRandomCards で、山札が引く枚数(5)に足りなければ捨て札を全部 in_deck に戻してから引く＝循環）（PR #188）
-    - [ ] ⬜ ③ カード使用を手札に接続（カードを使ったら in_hand→used にして手札から減らす＝CardPlayService と連携）
+    - [x] ✅ ③ カード使用を手札に接続（playCard が成功したら markCardUsed で in_hand→used。使った/余ったランダム枠は毎ターン捨て札へ送り、②-bのシャッフルで循環＝CardPlayService と HandService 連携）（PR #190）
     - [ ] ⬜ ④ held（発動待ち）運用（カウンター/追跡などを status=held で場に固定し、山札/手札/捨て札のローテーションから除外。該当カード実装時）
 - [ ] ⬜ #66 被疑心ポイント（⚠️設計待ち）… A（カード使用制限）・B（強制イベント）のトリガー
 
