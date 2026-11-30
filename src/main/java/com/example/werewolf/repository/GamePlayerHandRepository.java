@@ -16,6 +16,7 @@ public interface GamePlayerHandRepository extends JpaRepository<GamePlayerHand, 
 	// 「このプレイヤーの このカードが この状態で 存在するか？」 を true か false で返す
 
 	Optional<GamePlayerHand> findFirstByGamePlayerIdAndCardIdAndStatus(Long gamePlayerId, Long cardId, String status);
+	// 「このプレイヤーの このカードが この状態 の行を1件だけ」　あれば、探して返す（無ければ空）
 
 	List<GamePlayerHand> findByGamePlayerIdAndStatus(Long gamePlayerId, String status);
 	// 「このプレイヤーの この状態の手札」 を探して、その結果を GamePlayerHand のリストの箱に入れて返す

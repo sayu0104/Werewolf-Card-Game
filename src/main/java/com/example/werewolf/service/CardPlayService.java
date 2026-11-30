@@ -53,17 +53,27 @@ public class CardPlayService { // カード使用用のサービス
 
 	public boolean playCard(Game game, GamePlayer actor, Card card, GamePlayer target, Long declaredRoleId) {
 		return playCard(game, actor, card, target, declaredRoleId, null);
+		// 5つで呼ばれたら、6つ目(declaredResult)を常にnullにして6引数版へ渡す（＝報告の中身指定なし）
 	}
 
+	// 使用したカードの効果が実際に発動したなら、そのカードを使用済みとして手札から減らす
 	public boolean playCard(Game game, GamePlayer actor, Card card, GamePlayer target, Long declaredRoleId,
 			String declaredResult) {
 		boolean played = resolveCard(game, actor, card, target, declaredRoleId, declaredResult);
+		// その使用したカードの効果が実際に発動したか、resolveCardで結果を受け取る
+		
 		if (played) {
+			// もし、trueで成功しているなら…
+			
 			handService.markCardUsed(actor, card.getId());
+			// そのカードをused（使用済み）として印をつけて手札から減らす
+			// ※失敗なら呼ばれないので何もしない
 		}
 		return played;
+		// カードが使えたか、trueかfalseで返す
 	}
 
+	// カードの効果を種類(effect_type)ごとに仕分けて発動する本体。使えたら true、ダメなら false
 	private boolean resolveCard(Game game, GamePlayer actor, Card card, GamePlayer target, Long declaredRoleId,
 			String declaredResult) {
 		// null＝村側 / 役職ID＝狼側

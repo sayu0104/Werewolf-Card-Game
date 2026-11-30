@@ -22,7 +22,7 @@ public class HandService { // プレイヤーのカードの手札を管理す�
 	private static final String IN_HAND = "in_hand"; // 手札
 	private static final String IN_DECK = "in_deck"; // 山札
 	private static final String DISCARDED = "discarded"; // 捨て札
-	private static final String USED = "used";
+	private static final String USED = "used"; // 使用済み
 	private static final int RANDOM_SLOT_SIZE = 5; // ※毎ターン山札から手札へ引くための枚数
 
 	private final GamePlayerRepository gamePlayerRepository;
@@ -89,11 +89,16 @@ public class HandService { // プレイヤーのカードの手札を管理す�
 					// 終わったら、Setに集める
 
 			List<GamePlayerHand> sweepTargets = new ArrayList<>(
+					// カードを捨て札にするか、判定する用のリストの箱を用意する
+					
 					gamePlayerHandRepository.findByGamePlayerIdAndStatus(player.getId(), IN_HAND));
+			// そのプレイヤーの手札の状態を取ってきて
+			
 			sweepTargets.addAll(gamePlayerHandRepository.findByGamePlayerIdAndStatus(player.getId(), USED));
+			// 使用済み(used)のカードを、sweepTargets（捨て札の対象リスト）に加える
 
 			for (GamePlayerHand hand : sweepTargets) {
-				// そのプレイヤーの手札を1枚ずつ取り出して
+				// 対象リスト（手札＋使用済み）を1枚ずつ取り出して
 				
 				if (!guaranteedCardIds.contains(hand.getCardId())) {
 					// もし、この手札のカードが、保証枠の集合(guaranteedCardIds)に入っていない（＝保証枠じゃない）なら
@@ -148,14 +153,23 @@ public class HandService { // プレイヤーのカードの手札を管理す�
 		}
 	}
 
+	// 手札から使ったカードを使用済みとして印をつける
 	public void markCardUsed(GamePlayer player, Long cardId) {
 		if (player == null || cardId == null) {
+			// もし、プレイヤーがいない または カードがない なら…
+			
 			return;
+			// 何もしない
 		}
 		gamePlayerHandRepository.findFirstByGamePlayerIdAndCardIdAndStatus(player.getId(), cardId, IN_HAND)
+		// このプレイヤーの・このカードが・手札(in_hand)にある行を1枚（最初の1件）取ってくる
+		
 				.ifPresent(hand -> {
 					hand.setStatus(USED);
+					// あれば、「USED」（カードを使用した）として印をつける
+					
 					gamePlayerHandRepository.save(hand);
+					// 使用済みにした状態を保存する
 				});
 	}
 
