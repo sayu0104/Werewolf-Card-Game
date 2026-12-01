@@ -6,5 +6,6 @@ public enum ExecutionResult { // 決まった選択肢を並べるだけの 特�
 	// 処刑処理の結果は、この2つのどれかだけ、それ以外は入れられない
 	
 	EXECUTED, // 処刑した
-	NEEDS_REVOTE // 再投票が必要
+	NEEDS_REVOTE, // 再投票が必要
+	NO_EXECUTION
 }

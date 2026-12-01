@@ -59,6 +59,35 @@ public class VotingService { // 投票ロジック（投票先の選び方は今
 		// 生存プレイヤー全員分繰り返す
 	}
 
+	public List<Vote> runoff(Game game, List<Long> candidateIds) {
+		if (candidateIds == null || candidateIds.size() < 2) {
+			throw new IllegalArgumentException("決選投票の候補は2人以上必要");
+		}
+
+		List<GamePlayer> alivePlayers = new ArrayList<>();
+		List<GamePlayer> candidates = new ArrayList<>();
+		for (GamePlayer gamePlayer : gamePlayerRepository.findByGameId(game.getId())) {
+			if (gamePlayer.getIsAlive()) {
+				alivePlayers.add(gamePlayer);
+				if (candidateIds.contains(gamePlayer.getId())) {
+					candidates.add(gamePlayer);
+				}
+			}
+		}
+		if (candidates.size() < 2) {
+			throw new IllegalArgumentException("決選投票の候補に生存者が2人未満");
+		}
+
+		List<Vote> votes = new ArrayList<>();
+		for (GamePlayer voter : alivePlayers) {
+			GamePlayer target = chooseTarget(candidates, voter);
+			Vote vote = new Vote(game.getId(), game.getDayNumber(), voter.getId(), target.getId());
+			vote.setRound(2);
+			votes.add(voteRepository.save(vote));
+		}
+		return votes;
+	}
+
 	private GamePlayer chooseTarget(List<GamePlayer> alivePlayers, GamePlayer voter) {
 		// 投票先を選ぶ（今はランダム。将来は「賢い判断」に差し替える）
 		// 自分以外を候補にして、ランダムに1人選んで返す

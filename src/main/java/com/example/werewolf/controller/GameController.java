@@ -19,6 +19,7 @@ import com.example.werewolf.service.HunterService;
 import com.example.werewolf.service.NightResultService;
 import com.example.werewolf.service.PhaseService;
 import com.example.werewolf.service.VoteCountService;
+import com.example.werewolf.service.VoteResolutionService;
 import com.example.werewolf.service.VotingService;
 import com.example.werewolf.service.WerewolfService;
 import java.util.ArrayList;
@@ -41,6 +42,7 @@ public class GameController { // ブラウザから指示が来たら、必要�
 	private final VotingService votingService;
 	private final VoteCountService voteCountService;
 	private final ExecutionService executionService;
+	private final VoteResolutionService voteResolutionService;
 	private final GameResultService gameResultService;
 	private final VoteRepository voteRepository;
 	private final FortuneTellerService fortuneTellerService;
@@ -52,7 +54,8 @@ public class GameController { // ブラウザから指示が来たら、必要�
 
 	public GameController(GameStartService gameStartService, PhaseService phaseService, GameRepository gameRepository,
 			GamePlayerRepository gamePlayerRepository, RoleRepository roleRepository, VotingService votingService,
-			VoteCountService voteCountService, ExecutionService executionService, GameResultService gameResultService,
+			VoteCountService voteCountService, ExecutionService executionService,
+			VoteResolutionService voteResolutionService, GameResultService gameResultService,
 			VoteRepository voteRepository, FortuneTellerService fortuneTellerService, WerewolfService werewolfService,
 			HunterService hunterService, NightResultService nightResultService,
 			NightActionRepository nightActionRepository) {
@@ -64,6 +67,7 @@ public class GameController { // ブラウザから指示が来たら、必要�
 		this.votingService = votingService;
 		this.voteCountService = voteCountService;
 		this.executionService = executionService;
+		this.voteResolutionService = voteResolutionService;
 		this.gameResultService = gameResultService;
 		this.voteRepository = voteRepository;
 		this.fortuneTellerService = fortuneTellerService;
@@ -198,6 +202,10 @@ public class GameController { // ブラウザから指示が来たら、必要�
 		ExecutionResult executionResult = executionService.execute(mostVotedGamePlayerIds);
 		// その箱の最大票の人を、処刑ロジックで実行（1人なら死亡、0か複数なら再投票）
 		// （※今は全員必ず投票するので0人は実質起きないが、将来の棄権等に備えて0人も弾いてある）
+
+		if (executionResult == ExecutionResult.NEEDS_REVOTE) {
+			executionResult = voteResolutionService.resolveRunoff(game, mostVotedGamePlayerIds);
+		}
 
 		GameResult gameResult = gameResultService.judge(id);
 		// 処刑後の生存者数から、勝敗を判定する
