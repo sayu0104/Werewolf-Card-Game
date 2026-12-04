@@ -41,6 +41,11 @@
             <a th:href="@{/game}">終了する</a>
         </p>
 
+        <p th:if="${executionResult != null}" th:switch="${executionResult.name()}">
+            <span th:case="'EXECUTED'">投票の結果、1人が処刑された</span>
+            <span th:case="'NO_EXECUTION'">処刑なし（再投票でも同数）</span>
+        </p>
+
         <p th:if="${isFinished}">
             勝敗：<span th:text="${gameResult.name() == 'VILLAGER_WIN' ? '村人陣営の勝利' : '人狼陣営の勝利'}"></span>
         </p>

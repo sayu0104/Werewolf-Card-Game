@@ -59,6 +59,67 @@ public class VotingService { // 投票ロジック（投票先の選び方は今
 		// 生存プレイヤー全員分繰り返す
 	}
 
+	// 決選投票：候補者だけに絞って、生存者全員に投票し直させる
+	public List<Vote> runoff(Game game, List<Long> candidateIds) {
+		if (candidateIds == null || candidateIds.size() < 2) {
+			// もし、候補者がいない または 候補者が2人未満 なら…
+			
+			throw new IllegalArgumentException("決選投票の候補は2人以上必要");
+			// エラーを出す
+		}
+
+		List<GamePlayer> alivePlayers = new ArrayList<>();
+		// 生存しているプレイヤーを集めるリストの箱を作る
+		
+		List<GamePlayer> candidates = new ArrayList<>();
+		// 投票の候補者になるプレイヤーを集めるリストの箱を作る
+		
+		for (GamePlayer gamePlayer : gamePlayerRepository.findByGameId(game.getId())) {
+			// その試合のプレイヤーを1人ずつ取り出して
+			
+			if (gamePlayer.getIsAlive()) {
+				// もし、そのプレイヤーが生存しているなら…
+				
+				alivePlayers.add(gamePlayer);
+				// 生存しているプレイヤーのリストに加える
+				
+				if (candidateIds.contains(gamePlayer.getId())) {
+					// もし、この生存プレイヤーのIDが候補リスト(candidateIds)に入っている（＝この人は候補者）なら
+					
+					candidates.add(gamePlayer);
+					// 投票の候補者リストに加える
+				}
+			}
+		}
+		if (candidates.size() < 2) {
+			// もし、投票の候補者リストが2人未満なら…
+			
+			throw new IllegalArgumentException("決選投票の候補に生存者が2人未満");
+			// エラーを出す
+		}
+
+		List<Vote> votes = new ArrayList<>();
+		// 投票結果をまとめるためのリストを作る
+		
+		for (GamePlayer voter : alivePlayers) {
+			// 生存しているプレイヤーの中から、投票する人を1人ずつ取り出して
+			
+			GamePlayer target = chooseTarget(candidates, voter);
+			// 候補者の中から投票先を1人選ぶ（決選なので候補だけが対象・自分は除外）
+			
+			Vote vote = new Vote(game.getId(), game.getDayNumber(), voter.getId(), target.getId());
+			// 投票を実行する
+			
+			vote.setRound(2);
+			// この票を round=2（決選投票＝2回戦目）として記録する
+			
+			votes.add(voteRepository.save(vote));
+			// 投票の結果を保存する
+		}
+		return votes;
+		// 投票の結果を返す
+	}
+
 	private GamePlayer chooseTarget(List<GamePlayer> alivePlayers, GamePlayer voter) {
 		// 投票先を選ぶ（今はランダム。将来は「賢い判断」に差し替える）
 		// 自分以外を候補にして、ランダムに1人選んで返す
