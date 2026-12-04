@@ -204,7 +204,10 @@ public class GameController { // ブラウザから指示が来たら、必要�
 		// （※今は全員必ず投票するので0人は実質起きないが、将来の棄権等に備えて0人も弾いてある）
 
 		if (executionResult == ExecutionResult.NEEDS_REVOTE) {
+			// もし、1回目の投票結果が「再投票が必要」なら…
+			
 			executionResult = voteResolutionService.resolveRunoff(game, mostVotedGamePlayerIds);
+			// 再投票を実行する
 		}
 
 		GameResult gameResult = gameResultService.judge(id);
