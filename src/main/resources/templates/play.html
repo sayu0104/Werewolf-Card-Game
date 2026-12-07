@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>プレイ画面</title>
+</head>
+<body>
+    <h1>プレイ画面</h1>
+
+    <form th:if="${gameId == null}" th:action="@{/play/start}" method="post">
+        <input type="hidden" th:if="${_csrf}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+        <button type="submit">ゲームスタート</button>
+    </form>
+
+    <div th:if="${gameId != null}">
+        <p><span th:text="${dayNumber}"></span>日目</p>
+        <p>現在のフェーズ：<span th:switch="${currentPhase.name()}"><span th:case="'MORNING'">朝・結果</span><span th:case="'DAY'">昼・相談</span><span th:case="'VOTE'">夕方・投票</span><span th:case="'NIGHT1'">夜・対象選択</span><span th:case="'NIGHT2'">夜・行動処理</span></span></p>
+
+        <p th:if="${isFinished}">
+            勝敗：<span th:text="${gameResult.name() == 'VILLAGER_WIN' ? '村人陣営の勝利' : '人狼陣営の勝利'}"></span>
+        </p>
+
+        <h2>自分</h2>
+        <table border="1">
+            <thead>
+                <tr>
+                    <th>席順</th>
+                    <th>役職</th>
+                    <th>生存</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td th:text="${me.seatOrder}"></td>
+                    <td th:text="${me.roleName}"></td>
+                    <td th:text="${me.isAlive} ? '生存' : '死亡'"></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2>手札</h2>
+        <p th:if="${hand.isEmpty()}">手札なし</p>
+        <table border="1" th:if="${!hand.isEmpty()}">
+            <thead>
+                <tr>
+                    <th>カード名</th>
+                    <th>コスト</th>
+                    <th>タイミング</th>
+                    <th>効果</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="card : ${hand}">
+                    <td th:text="${card.name}"></td>
+                    <td th:text="${card.cost}"></td>
+                    <td th:text="${card.timing}"></td>
+                    <td th:text="${card.effectType}"></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2>他のプレイヤー</h2>
+        <table border="1">
+            <thead>
+                <tr>
+                    <th>席順</th>
+                    <th>生存</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="player : ${others}">
+                    <td th:text="${player.seatOrder}"></td>
+                    <td th:text="${player.isAlive} ? '生存' : '死亡'"></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <p>
+            <a th:href="@{/game/{id}(id=${gameId})}">デバッグ画面でこの試合を見る</a>
+        </p>
+        <p>
+            <a th:href="@{/play}">終了する</a>
+        </p>
+    </div>
+</body>
+</html>
