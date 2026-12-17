@@ -40,6 +40,9 @@
         <p>
             <a th:href="@{/game}">終了する</a>
         </p>
+        <p>
+            <a th:href="@{/play/{id}(id=${gameId})}">プレイ画面でこの試合を見る</a>
+        </p>
 
         <p th:if="${executionResult != null}" th:switch="${executionResult.name()}">
             <span th:case="'EXECUTED'">投票の結果、1人が処刑された</span>
