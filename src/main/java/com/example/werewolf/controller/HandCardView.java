@@ -1,11 +1,11 @@
 package com.example.werewolf.controller;
 
-public class HandCardView {
+public class HandCardView { // 手札のカード1枚分の画面に表示する項目
 
-	private String name;
-	private Integer cost;
-	private String timing;
-	private String effectType;
+	private String name; // カード名
+	private Integer cost; // カードの使用にかかるコスト
+	private String timing; // カードを使うタイミング（昼/夜）
+	private String effectType; // カードの効果の種類（被疑心操作・情報取得など）
 
 	public HandCardView() {
 	}
