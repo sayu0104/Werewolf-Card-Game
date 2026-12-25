@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>人狼×カードゲーム</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <main class="home">
+        <h1>人狼×カードゲーム</h1>
+        <ul class="menu">
+            <li><a th:href="@{/play}">プレイ画面</a></li>
+            <li><a th:href="@{/game}">デバッグ用ゲーム画面</a></li>
+            <li><a th:href="@{/admin/roles}">管理者画面（要ログイン）</a></li>
+        </ul>
+    </main>
+</body>
+</html>
