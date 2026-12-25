@@ -6,36 +6,93 @@ body {
 }
 
 .home {
-    max-width: 480px;
-    margin: 80px auto;
-    padding: 0 16px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 40px;
+    min-height: 100vh;
+    padding: 9vh 16px 14vh;
     text-align: center;
+    background-color: #0b1622;
+    background-image:
+        linear-gradient(rgba(5, 10, 20, 0.55), rgba(5, 10, 20, 0.25) 45%, rgba(5, 10, 20, 0.65)),
+        url("../images/village-night.jpg");
+    background-position: center;
+    background-size: cover;
+}
+
+.home .home-title {
+    font-family: "Yu Mincho", "YuMincho", "Hiragino Mincho ProN", "MS PMincho", serif;
+    color: #e8c877;
+    text-shadow: 0 0 24px rgba(232, 200, 119, 0.45), 0 2px 6px rgba(0, 0, 0, 0.6);
 }
 
 .home h1 {
-    font-size: 2rem;
-    margin-bottom: 40px;
+    margin: 0;
+    font-size: clamp(4rem, 12vw, 7rem);
+    line-height: 1.2;
+    letter-spacing: 0.2em;
+    text-indent: 0.2em;
 }
 
-.menu {
-    list-style: none;
+.home .home-title p {
+    margin: 8px 0 0;
+    font-size: 1rem;
+    letter-spacing: 0.3em;
+    text-indent: 0.3em;
+}
+
+.home .menu {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    width: 100%;
+    max-width: 520px;
+    margin: 0;
     padding: 0;
+    list-style: none;
 }
 
-.menu li {
-    margin-bottom: 16px;
+.home .menu-main {
+    grid-column: 1 / -1;
 }
 
-.menu a {
+.home .menu a {
     display: block;
-    padding: 14px;
-    font-size: 1.1rem;
-    color: #fff;
-    background-color: #5a4a7a;
-    border-radius: 8px;
+    padding: 12px 8px;
+    font-size: 0.95rem;
+    color: #e6e0d0;
+    background-color: rgba(10, 18, 30, 0.65);
+    border: 1px solid rgba(232, 200, 119, 0.4);
+    border-radius: 999px;
     text-decoration: none;
+    transition: filter 0.2s, background-color 0.2s;
 }
 
-.menu a:hover {
-    background-color: #44375e;
+.home .menu a:hover {
+    background-color: rgba(45, 62, 86, 0.75);
+}
+
+.home .menu-main a {
+    padding: 20px;
+    font-size: 1.4rem;
+    font-weight: bold;
+    letter-spacing: 0.1em;
+    color: #2a1c05;
+    background: linear-gradient(#f0d58c, #c99a3f);
+    border-color: #f3dfa6;
+    box-shadow: 0 4px 20px rgba(232, 200, 119, 0.35);
+}
+
+.home .menu-main a:hover {
+    background: linear-gradient(#f0d58c, #c99a3f);
+    filter: brightness(1.12);
+}
+
+@media (max-width: 600px) {
+    .home .menu {
+        grid-template-columns: 1fr;
+    }
 }
